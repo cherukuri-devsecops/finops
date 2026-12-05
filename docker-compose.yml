@@ -1,0 +1,52 @@
+services:
+  nginx:
+    build:
+      context: .
+      target: nginx
+    image: finops-nginx
+    ports:
+      # Published on this computer only. The app has no login.
+      - "127.0.0.1:${FINOPS_PORT:-8080}:8080"
+    depends_on:
+      finops:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 30s
+      timeout: 5s
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  finops:
+    build:
+      context: .
+      target: app
+    image: finops-budget-manager
+    # Reachable only through nginx.
+    expose:
+      - "8080"
+    volumes:
+      - finops-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/state"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  finops-data:

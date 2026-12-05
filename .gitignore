@@ -1,0 +1,13 @@
+# Never commit real statements or backups
+statements/
+*.pdf
+*.xls
+*.xlsx
+*.csv
+!server/sample/sample-statement.csv
+finops-backup*.json
+.DS_Store
+node_modules/
+dist/
+dist-pages/
+data/
